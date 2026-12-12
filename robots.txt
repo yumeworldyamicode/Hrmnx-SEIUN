@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yumeworldyamicode.github.io/Hrmnx-SEIUN/sitemap.xml
