@@ -192,9 +192,22 @@
   }
 
   $("#player-name").value = playerName;
+  function openAccountGate() { window.location.href = "./auth.html"; }
+  $("#home-title").addEventListener("click", () => { if (!window.THINK2WINK_AUTH?.user) openAccountGate(); });
+  $("#home-title").setAttribute("tabindex", "0");
+  $("#home-title").setAttribute("role", "link");
+  $("#home-title").addEventListener("keydown", (event) => { if ((event.key === "Enter" || event.key === " ") && !window.THINK2WINK_AUTH?.user) { event.preventDefault(); openAccountGate(); } });
   $("#home-play").addEventListener("click", () => {
-    playerName = $("#player-name").value.trim(); persist(); playSfx("click"); showScreen("intro");
+    if (!window.THINK2WINK_AUTH?.user) { openAccountGate(); return; }
+    playerName = window.THINK2WINK_AUTH.name || $("#player-name").value.trim(); persist(); playSfx("click"); showScreen("intro");
   });
+  function syncAccountGreeting(auth) {
+    const title = $("#home-title"), nameBlock = $(".name-block");
+    if (auth && auth.user) { playerName = auth.name || playerName; if (nameBlock) nameBlock.hidden = true; title.textContent = (auth.name || "there") + ", welcome back"; persist(); }
+    else { if (nameBlock) nameBlock.hidden = true; title.textContent = "who are you again?"; }
+  }
+  if (window.THINK2WINK_AUTH_READY) window.THINK2WINK_AUTH_READY.then(syncAccountGreeting);
+  document.addEventListener("think2wink:auth", (event) => syncAccountGreeting(event.detail));
   $("#intro-next").addEventListener("click", () => { playSfx("click"); showScreen("rules"); });
   $("#rules-next").addEventListener("click", () => { playSfx("click"); startGame(); });
   $("#play-clip").addEventListener("click", toggleClip);
