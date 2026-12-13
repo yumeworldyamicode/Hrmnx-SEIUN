@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff">
+  <title>Global leaderboard | think2wink</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./think2wink.css?v=3">
+  <style>
+    .leaderboard-panel{width:min(100%,1000px);margin:auto;padding:clamp(35px,6vw,75px) 0}
+    .leaderboard-panel h1{margin:18px 0 10px;font-size:clamp(48px,8vw,100px);line-height:.98;font-weight:300;letter-spacing:-.08em}
+    .leaderboard-intro{font-size:15px;line-height:1.6;opacity:.7}
+    .leaderboard-list{margin-top:42px;border-top:1px solid rgba(0,51,255,.2)}
+    .leaderboard-row{display:grid;grid-template-columns:55px minmax(0,1fr) 100px 100px;align-items:center;gap:15px;padding:17px 5px;border-bottom:1px solid rgba(0,51,255,.14)}
+    .leaderboard-rank{font-size:16px;opacity:.6;font-variant-numeric:tabular-nums}
+    .leaderboard-player{display:flex;align-items:center;gap:13px;min-width:0}
+    .leaderboard-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#eef1ff;flex:0 0 38px}
+    .leaderboard-player-copy{min-width:0}
+    .leaderboard-player-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+    .leaderboard-player-handle{display:block;margin-top:3px;font-size:11px;opacity:.55}
+    .leaderboard-stat{text-align:right;font-size:15px;font-variant-numeric:tabular-nums}
+    .leaderboard-stat small{display:block;margin-bottom:4px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+    .leaderboard-state{min-height:30px;margin-top:24px;font-size:13px;opacity:.65}
+    .leaderboard-empty{padding:40px 10px;text-align:center;opacity:.65}
+    .leaderboard-actions{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:30px}
+    .leaderboard-back{color:var(--blue);font-size:13px;text-decoration:none}
+    .leaderboard-refresh{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:10px 15px;font:inherit;font-size:12px;cursor:pointer}
+    @media(max-width:560px){.leaderboard-row{grid-template-columns:32px minmax(0,1fr) 64px 64px;gap:8px;padding:14px 0}.leaderboard-avatar{width:32px;height:32px;flex-basis:32px}.leaderboard-player{gap:8px}.leaderboard-player-name{font-size:12px}.leaderboard-stat{font-size:12px}.leaderboard-stat small{font-size:8px}}
+  </style>
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <a class="auth-back" href="./index.html">← think2wink</a>
+    <section class="leaderboard-panel">
+      <p class="auth-kicker">think2wink / global</p>
+      <h1>global leaderboard</h1>
+      <p class="leaderboard-intro">The players with the highest scores across Think2Wink.</p>
+      <div class="leaderboard-list" id="leaderboard-list" aria-live="polite">
+        <p class="leaderboard-empty">Loading scores...</p>
+      </div>
+      <p class="leaderboard-state" id="leaderboard-state" role="status"></p>
+      <div class="leaderboard-actions">
+        <a class="leaderboard-back" href="./index.html">back to the game</a>
+        <button class="leaderboard-refresh" id="leaderboard-refresh" type="button">refresh</button>
+      </div>
+    </section>
+    <footer>© 2026 Hrmnx Entertainment</footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./think2wink-leaderboard.js?v=1"></script>
+</body>
+</html>
