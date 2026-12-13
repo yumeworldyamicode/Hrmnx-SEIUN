@@ -20,6 +20,8 @@
 window.THINK2WINK_QUESTIONS = [
   {
     id: "fallenangel-piano",
+    songKey: "fallenangel",
+    artist: "SEIUN",
     clipUrl: "./audio/inst_1_fa.wav",
     fullSongUrl: "./audio/song_fa.wav",
     answer: "Fallen Angel",
@@ -28,6 +30,8 @@ window.THINK2WINK_QUESTIONS = [
   },
   {
     id: "fallenangel-orchestra",
+    songKey: "fallenangel",
+    artist: "SEIUN",
     clipUrl: "./audio/inst_2_fa.wav",
     fullSongUrl: "./audio/song_fa.wav",
     answer: "Fallen Angel",
@@ -36,6 +40,8 @@ window.THINK2WINK_QUESTIONS = [
   },
     {
     id: "fallenangel-arp",
+    songKey: "fallenangel",
+    artist: "SEIUN",
     clipUrl: "./audio/inst_3_fa.wav",
     fullSongUrl: "./audio/song_fa.wav",
     answer: "Fallen Angel",
@@ -44,6 +50,8 @@ window.THINK2WINK_QUESTIONS = [
   },
   {
     id: "heavensgate-arp",
+    songKey: "heavensgate",
+    artist: "SEIUN",
     clipUrl: "./audio/inst_1_hg.wav",
     fullSongUrl: "./audio/song_hg.wav",
     answer: "Heaven's Gate",
@@ -52,6 +60,8 @@ window.THINK2WINK_QUESTIONS = [
   },
   {
     id: "heavensgate-voicepad",
+    songKey: "heavensgate",
+    artist: "SEIUN",
     clipUrl: "./audio/inst_2_hg.wav",
     fullSongUrl: "./audio/song_hg.wav",
     answer: "Heaven's Gate",
@@ -60,6 +70,8 @@ window.THINK2WINK_QUESTIONS = [
   },
   {
     id: "heavensgate-hihat",
+    songKey: "heavensgate",
+    artist: "SEIUN",
     clipUrl: "./audio/inst_3_hg.wav",
     fullSongUrl: "./audio/song_hg.wav",
     answer: "Heaven's Gate",
