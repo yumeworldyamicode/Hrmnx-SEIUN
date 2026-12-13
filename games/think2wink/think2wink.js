@@ -354,8 +354,13 @@
     if (!lastAnswerCorrect && attemptsRemaining > 0) {
       showScreen("game"); stopAudio(); $("#song-answer").value = ""; $("#clip-status").textContent = tr("clipReady"); updateAttempts(); return;
     }
-    questionIndex += 1;
-    if (questionIndex >= questionOrder.length) {
+    const completedSongKey = currentQuestion?.songKey;
+    questionOrder = questionOrder.filter((index) => {
+      const songKey = questions[index].songKey || normalizeAnswer(questions[index].answer);
+      return songKey !== completedSongKey && !guessedSongKeys.has(songKey);
+    });
+    questionIndex = 0;
+    if (!questionOrder.length) {
       stopAudio(); showScreen("result"); $("#final-score").textContent = String(score); return;
     }
     showScreen("game"); startRound();
