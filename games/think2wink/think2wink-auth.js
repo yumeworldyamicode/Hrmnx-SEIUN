@@ -10,15 +10,34 @@
   const message = document.getElementById("auth-message");
   const loginButton = document.getElementById("kiki-login");
   const signupButton = document.getElementById("kiki-signup");
+  const params = new URLSearchParams(window.location.search);
 
   function say(text, kind) {
     message.textContent = text || "";
     message.dataset.kind = kind || "";
   }
 
+  function safeReturnUrl() {
+    const requested = params.get("next");
+    if (!requested) return new URL("./index.html", window.location.href).href;
+    try {
+      const target = new URL(requested, window.location.href);
+      if (target.origin !== window.location.origin) return new URL("./index.html", window.location.href).href;
+      return target.href;
+    } catch {
+      return new URL("./index.html", window.location.href).href;
+    }
+  }
+
+  function currentCallbackUrl() {
+    const callback = new URL(window.location.href);
+    callback.hash = "";
+    return callback.href;
+  }
+
   function buildKiKiUrl(mode) {
     const url = new URL("https://kiki.hrmnx.site/logsignin.html");
-    url.searchParams.set("next", window.location.origin + window.location.pathname);
+    url.searchParams.set("next", currentCallbackUrl());
     url.searchParams.set("hrmnx_oauth", "1");
     if (mode === "signup") url.searchParams.set("mode", "signup");
     return url.href;
@@ -39,14 +58,14 @@
 
       // Remove credentials from the visible URL and browser history.
       window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
-      window.location.replace("./index.html");
+      window.location.replace(safeReturnUrl());
       return true;
     }
 
     const { data, error } = await client.auth.getSession();
     if (error) throw error;
     if (data.session) {
-      window.location.replace("./index.html");
+      window.location.replace(safeReturnUrl());
       return true;
     }
     return false;
