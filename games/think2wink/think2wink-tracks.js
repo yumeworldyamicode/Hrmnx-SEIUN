@@ -17,4 +17,47 @@
   No demo tracks are included; the game stays in its import-ready state until
   real SEIUN instrumental clips are added.
 */
-window.THINK2WINK_QUESTIONS = [];
+window.THINK2WINK_QUESTIONS = [
+  {
+    id: "fallenangel-piano",
+    clipUrl: "./audio/inst_1_fa.wav",
+    answer: "Fallen Angel",
+    acceptedAnswers: ["fallen angel", "FALLEN ANGEL", "fallenangel", "fallen-angel"],
+    instrument: "piano"
+  },
+  {
+    id: "fallenangel-orchestra",
+    clipUrl: "./audio/inst_2_fa.wav",
+    answer: "Fallen Angel",
+    acceptedAnswers: ["fallen angel", "FALLEN ANGEL", "fallenangel", "fallen-angel"],
+    instrument: "orchestra"
+  },
+    {
+    id: "fallenangel-arp",
+    clipUrl: "./audio/inst_3_fa.wav",
+    answer: "Fallen Angel",
+    acceptedAnswers: ["fallen angel", "FALLEN ANGEL", "fallenangel", "fallen-angel"],
+    instrument: "arp"
+  },
+  {
+    id: "heavensgate-arp",
+    clipUrl: "./audio/inst_1_hg.wav",
+    answer: "Heaven's Gate",
+    acceptedAnswers: ["heavens gate", "HEAVENS GATE", "heavensgate", "heavens-gate"],
+    instrument: "arp"
+  },
+  {
+    id: "heavensgate-voicepad",
+    clipUrl: "./audio/inst_2_hg.wav",
+    answer: "Heaven's Gate",
+    acceptedAnswers: ["heavens gate", "HEAVENS GATE", "heavensgate", "heavens-gate"],
+    instrument: "voice-pad"
+  },
+  {
+    id: "heavensgate-hihat",
+    clipUrl: "./audio/inst_3_hg.wav",
+    answer: "Heaven's Gate",
+    acceptedAnswers: ["heavens gate", "HEAVENS GATE", "heavensgate", "heavens-gate"],
+    instrument: "hi-hat"
+  }
+];
