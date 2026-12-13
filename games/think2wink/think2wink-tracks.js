@@ -21,6 +21,7 @@ window.THINK2WINK_QUESTIONS = [
   {
     id: "fallenangel-piano",
     clipUrl: "./audio/inst_1_fa.wav",
+    fullSongUrl: "./audio/song_fa.wav",
     answer: "Fallen Angel",
     acceptedAnswers: ["fallen angel", "FALLEN ANGEL", "fallenangel", "fallen-angel"],
     instrument: "piano"
@@ -28,6 +29,7 @@ window.THINK2WINK_QUESTIONS = [
   {
     id: "fallenangel-orchestra",
     clipUrl: "./audio/inst_2_fa.wav",
+    fullSongUrl: "./audio/song_fa.wav",
     answer: "Fallen Angel",
     acceptedAnswers: ["fallen angel", "FALLEN ANGEL", "fallenangel", "fallen-angel"],
     instrument: "orchestra"
@@ -35,6 +37,7 @@ window.THINK2WINK_QUESTIONS = [
     {
     id: "fallenangel-arp",
     clipUrl: "./audio/inst_3_fa.wav",
+    fullSongUrl: "./audio/song_fa.wav",
     answer: "Fallen Angel",
     acceptedAnswers: ["fallen angel", "FALLEN ANGEL", "fallenangel", "fallen-angel"],
     instrument: "arp"
@@ -42,6 +45,7 @@ window.THINK2WINK_QUESTIONS = [
   {
     id: "heavensgate-arp",
     clipUrl: "./audio/inst_1_hg.wav",
+    fullSongUrl: "./audio/song_hg.wav",
     answer: "Heaven's Gate",
     acceptedAnswers: ["heavens gate", "HEAVENS GATE", "heavensgate", "heavens-gate"],
     instrument: "arp"
@@ -49,6 +53,7 @@ window.THINK2WINK_QUESTIONS = [
   {
     id: "heavensgate-voicepad",
     clipUrl: "./audio/inst_2_hg.wav",
+    fullSongUrl: "./audio/song_hg.wav",
     answer: "Heaven's Gate",
     acceptedAnswers: ["heavens gate", "HEAVENS GATE", "heavensgate", "heavens-gate"],
     instrument: "voice-pad"
@@ -56,6 +61,7 @@ window.THINK2WINK_QUESTIONS = [
   {
     id: "heavensgate-hihat",
     clipUrl: "./audio/inst_3_hg.wav",
+    fullSongUrl: "./audio/song_hg.wav",
     answer: "Heaven's Gate",
     acceptedAnswers: ["heavens gate", "HEAVENS GATE", "heavensgate", "heavens-gate"],
     instrument: "hi-hat"
