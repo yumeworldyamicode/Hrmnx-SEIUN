@@ -34,6 +34,8 @@
   let attemptsRemaining = 5;
   let audioContext = null;
   let lastAnswerCorrect = false;
+  let guessedSongKeys = new Set();
+  let historyRows = [];
 
   function tr(key, vars) {
     let value = (copy[language] && copy[language][key]) || copy.en[key] || key;
@@ -140,6 +142,70 @@
       console.warn("Think2Wink stats could not be loaded:", error);
     }
   }
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+  }
+  async function loadSongHistory(auth = window.THINK2WINK_AUTH) {
+    if (!auth?.client || !auth?.user) return;
+    try {
+      const { data, error } = await auth.client
+        .from("think2wink_song_history")
+        .select("song_key,song_title,album_title,artist_name,cover_url,clear_track,guessed_correctly,completed_at")
+        .eq("user_id", auth.user.id)
+        .order("completed_at", { ascending: false });
+      if (error) throw error;
+      historyRows = Array.isArray(data) ? data : [];
+      guessedSongKeys = new Set(historyRows.map((row) => row.song_key));
+      renderHistory();
+    } catch (error) {
+      console.warn("Think2Wink history could not be loaded:", error);
+    }
+  }
+  function renderHistory() {
+    const list = $("#history-list");
+    if (!list) return;
+    if (!historyRows.length) {
+      list.innerHTML = '<p class="history-empty">Your guessed songs will appear here.</p>';
+      return;
+    }
+    list.innerHTML = historyRows.map((row) => {
+      const cover = row.cover_url
+        ? '<img class="history-cover" src="' + escapeHtml(row.cover_url) + '" alt="">'
+        : '<span class="history-cover history-cover-empty" aria-hidden="true">♪</span>';
+      const track = row.clear_track && typeof row.clear_track === "object" ? row.clear_track : {};
+      const canAdd = Boolean(track.audioUrl || track.packagePath);
+      return '<article class="history-row">' + cover +
+        '<div class="history-song-copy"><strong>' + escapeHtml(row.song_title) + '</strong>' +
+        '<span>' + escapeHtml(row.artist_name || "SEIUN") +
+        (row.album_title ? ' · ' + escapeHtml(row.album_title) : '') + '</span></div>' +
+        '<span class="history-result">' + (row.guessed_correctly ? "Correct" : "Completed") + '</span>' +
+        '<button class="history-add" type="button" data-history-song="' + escapeHtml(row.song_key) + '"' +
+        (canAdd ? "" : " disabled") + '>Add to Clear playlist</button></article>';
+    }).join("");
+  }
+  function makeClearTrack(question) {
+    const fullSongUrl = question.fullSongUrl
+      ? new URL(question.fullSongUrl, window.location.href).href
+      : "";
+    return {
+      id: question.songKey || question.id,
+      title: question.answer,
+      artist: question.artist || "SEIUN",
+      album: question.album || "",
+      releaseLabel: question.album || "Single",
+      cover: question.coverUrl || null,
+      audioUrl: fullSongUrl,
+      lyrics: Array.isArray(question.lyrics) ? question.lyrics : []
+    };
+  }
+  function openClearTrack(track) {
+    if (!track || (!track.audioUrl && !track.packagePath)) return;
+    const url = new URL("https://clear.hrmnx.site/add-to-playlist.html");
+    url.searchParams.set("track", JSON.stringify(track));
+    window.location.href = url.href;
+  }
   function revealHint() {
     if (!currentQuestion) return;
     const target = $("#hint-letters");
@@ -151,8 +217,12 @@
     target.classList.remove("hint-reveal"); void target.offsetWidth; target.classList.add("hint-reveal");
     $("#hint-toggle").textContent = "hide hint";
   }
-  function startGame() {
-    questions = Array.isArray(window.THINK2WINK_QUESTIONS) ? window.THINK2WINK_QUESTIONS.filter((item) => item && item.clipUrl && item.answer) : [];
+  async function startGame() {
+    await loadSongHistory();
+    questions = Array.isArray(window.THINK2WINK_QUESTIONS)
+      ? window.THINK2WINK_QUESTIONS.filter((item) => item && item.clipUrl && item.answer &&
+          !guessedSongKeys.has(item.songKey || normalizeAnswer(item.answer)))
+      : [];
     questionOrder = questions.map((_, index) => index).sort(() => Math.random() - .5);
     questionIndex = 0;
     showScreen("game"); renderWaveform();
@@ -160,8 +230,12 @@
     if (!questionOrder.length) {
       gameScreen.classList.add("library-empty");
       $("#empty-library").hidden = false;
-      $("#empty-library p").textContent = tr("noClips");
-      $("#empty-library span").textContent = tr("noClipsExtra");
+      $("#empty-library p").textContent = historyRows.length
+        ? "you've guessed every available song."
+        : tr("noClips");
+      $("#empty-library span").textContent = historyRows.length
+        ? "check your history log to revisit your guesses."
+        : tr("noClipsExtra");
       $("#question-count").textContent = "";
       $("#game-title").textContent = tr("questionTitle");
       $("#round-label").textContent = tr("roundLabel");
@@ -178,6 +252,9 @@
     currentQuestion = questions[questionOrder[questionIndex]];
     $("#game-title").textContent = tr("questionTitle");
     $("#round-label").textContent = tr("roundLabel");
+    $("#feedback-detail").hidden = true;
+    $("#feedback-detail").textContent = "";
+    $("#add-to-clear").hidden = true;
     $("#song-answer").value = "";
     $("#clip-status").textContent = tr("clipReady");
     $("#play-clip").textContent = tr("playClip");
@@ -251,10 +328,15 @@
       feedback.classList.toggle("wrong", !lastAnswerCorrect);
       $("#feedback-title").textContent = tr(lastAnswerCorrect ? "correct" : "wrong");
       $("#feedback-answer").textContent = tr(lastAnswerCorrect ? "yay" : "wrongAnswer");
-      $("#feedback-detail").textContent = result.answer || currentQuestion.answer;
-      if (result.award_newly_unlocked) {
-        $("#feedback-detail").textContent += " · 15 wins! Clear demo access unlocked.";
+      const feedbackDetail = $("#feedback-detail");
+      feedbackDetail.hidden = !lastAnswerCorrect;
+      feedbackDetail.textContent = lastAnswerCorrect ? currentQuestion.answer : "";
+      const addButton = $("#add-to-clear");
+      if (addButton) addButton.hidden = !lastAnswerCorrect;
+      if (result.award_newly_unlocked && lastAnswerCorrect) {
+        feedbackDetail.textContent += " · 15 wins! Clear demo access unlocked.";
       }
+      if (result.completed) await loadSongHistory(auth);
       $("#feedback-next").textContent = tr(
         lastAnswerCorrect
           ? (questionIndex + 1 >= questionOrder.length ? "finishedTitle" : "nextRound")
@@ -300,6 +382,7 @@
       title.textContent = (auth.name || "there") + ", welcome back";
       persist();
       loadPlayerStats(auth);
+      loadSongHistory(auth);
     } else {
       if (nameBlock) nameBlock.hidden = true;
       title.textContent = "who are you again?";
@@ -313,6 +396,26 @@
   $("#hint-toggle").addEventListener("click", revealHint);
   $("#answer-form").addEventListener("submit", submitAnswer);
   $("#feedback-next").addEventListener("click", nextRound);
+  $("#open-history")?.addEventListener("click", async () => { await loadSongHistory(); showScreen("history"); });
+  $("#result-history")?.addEventListener("click", async () => { await loadSongHistory(); showScreen("history"); });
+  $("#history-home")?.addEventListener("click", goHome);
+  $("#add-to-clear")?.addEventListener("click", () => openClearTrack(makeClearTrack(currentQuestion)));
+  $("#history-list")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-history-song]");
+    if (!button) return;
+    const row = historyRows.find((item) => item.song_key === button.dataset.historySong);
+    if (!row) return;
+    const track = row.clear_track && typeof row.clear_track === "object" ? row.clear_track : {};
+    openClearTrack({
+      id: row.song_key,
+      title: row.song_title,
+      artist: row.artist_name || "SEIUN",
+      album: row.album_title || "",
+      releaseLabel: row.album_title || "Single",
+      cover: row.cover_url || null,
+      ...track
+    });
+  });
   $("#game-home").addEventListener("click", goHome);
   $("#result-home").addEventListener("click", goHome);
   $("#open-awards").addEventListener("click", () => { playSfx("click"); showScreen("awards"); });
