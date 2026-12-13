@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="think2wink — a SEIUN song guessing game.">
   <title>think2wink | SEIUN</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./think2wink.css?v=1">
+  <link rel="stylesheet" href="./think2wink.css?v=2">
 </head>
 <body>
   <div class="site-shell">
@@ -69,6 +70,7 @@
         <div class="game-center">
           <p class="round-label" id="round-label" data-i18n="roundLabel">instrument clue</p>
           <h2 id="game-title" data-i18n="questionTitle">what’s this song called?</h2>
+          <div class="hint-area"><button class="hint-toggle" id="hint-toggle" type="button">hint?</button><p class="hint-letters" id="hint-letters" hidden></p></div>
           <div class="waveform" id="waveform" aria-hidden="true"></div>
           <div class="audio-controls" id="audio-controls">
             <button class="text-link light-link" id="play-clip" type="button" data-i18n="playClip">play instrument</button>
@@ -80,6 +82,7 @@
             <button type="submit" class="submit-answer" data-i18n="submit">submit</button>
           </form>
           <p class="question-count" id="question-count"></p>
+          <p class="attempts-count" id="attempts-count">5 attempts left</p>
           <div class="empty-library" id="empty-library" hidden>
             <p data-i18n="noClips">the instrument clips aren't here yet.</p>
             <span data-i18n="noClipsExtra">this space is ready for your SEIUN audio imports.</span>
@@ -130,6 +133,8 @@
       <span data-i18n="footerLine">a little game about listening closely.</span>
     </footer>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./think2wink-account.js"></script>
   <script src="./think2wink-tracks.js"></script>
   <script src="./think2wink.js"></script>
 </body>

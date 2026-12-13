@@ -27,6 +27,8 @@
   let questionIndex = 0;
   let currentQuestion = null;
   let currentAudio = null;
+  let fullSongAudio = null;
+  let attemptsRemaining = 5;
   let audioContext = null;
   let lastAnswerCorrect = false;
 
@@ -96,9 +98,33 @@
     $$(".waveform").forEach((waveform) => { waveform.innerHTML = markup; });
   }
   function stopAudio() {
-    if (!currentAudio) return;
-    currentAudio.pause(); currentAudio.currentTime = 0; currentAudio = null;
+    if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; currentAudio = null; }
     $("#play-clip").textContent = tr("playClip");
+  }
+  function stopFullSong() {
+    if (fullSongAudio) { fullSongAudio.pause(); fullSongAudio.currentTime = 0; fullSongAudio = null; }
+  }
+  function playFullSong() {
+    if (!currentQuestion || !currentQuestion.fullSongUrl) return;
+    stopFullSong();
+    fullSongAudio = new Audio(currentQuestion.fullSongUrl);
+    fullSongAudio.preload = "auto";
+    fullSongAudio.play().catch((error) => console.warn("Full song playback could not start:", error));
+  }
+  function updateAttempts() {
+    const node = $("#attempts-count");
+    if (node) node.textContent = attemptsRemaining + (attemptsRemaining === 1 ? " attempt left" : " attempts left");
+  }
+  function revealHint() {
+    if (!currentQuestion) return;
+    const target = $("#hint-letters");
+    if (!target.hidden) { target.hidden = true; $("#hint-toggle").textContent = "hint?"; return; }
+    const letters = String(currentQuestion.answer || "").toLowerCase().replace(/[^a-z0-9]/g, "").split("");
+    for (let i = letters.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [letters[i], letters[j]] = [letters[j], letters[i]]; }
+    target.textContent = letters.slice(0, Math.min(5, letters.length)).join("  ");
+    target.hidden = false;
+    target.classList.remove("hint-reveal"); void target.offsetWidth; target.classList.add("hint-reveal");
+    $("#hint-toggle").textContent = "hide hint";
   }
   function startGame() {
     questions = Array.isArray(window.THINK2WINK_QUESTIONS) ? window.THINK2WINK_QUESTIONS.filter((item) => item && item.clipUrl && item.answer) : [];
@@ -121,7 +147,9 @@
     startRound();
   }
   function startRound() {
-    stopAudio();
+    stopAudio(); stopFullSong();
+    attemptsRemaining = 5; updateAttempts();
+    $("#hint-letters").hidden = true; $("#hint-letters").textContent = ""; $("#hint-toggle").textContent = "hint?";
     currentQuestion = questions[questionOrder[questionIndex]];
     $("#game-title").textContent = tr("questionTitle");
     $("#round-label").textContent = tr("roundLabel");
@@ -167,6 +195,9 @@
     const accepted = [currentQuestion.answer].concat(currentQuestion.acceptedAnswers || []).map(normalizeAnswer);
     lastAnswerCorrect = accepted.includes(normalizeAnswer(value));
     stopAudio();
+    if (!lastAnswerCorrect) attemptsRemaining = Math.max(0, attemptsRemaining - 1);
+    updateAttempts();
+    if (lastAnswerCorrect) playFullSong();
     score += lastAnswerCorrect ? 1 : -1;
     persist();
     playSfx(lastAnswerCorrect ? "correct" : "wrong");
@@ -176,11 +207,13 @@
     $("#feedback-title").textContent = tr(lastAnswerCorrect ? "correct" : "wrong");
     $("#feedback-answer").textContent = tr(lastAnswerCorrect ? "yay" : "wrongAnswer");
     $("#feedback-detail").textContent = lastAnswerCorrect ? currentQuestion.answer : currentQuestion.answer;
-    $("#feedback-next").textContent = tr(lastAnswerCorrect ? (questionIndex + 1 >= questionOrder.length ? "finishedTitle" : "nextRound") : "tryAgain");
+    $("#feedback-next").textContent = tr(lastAnswerCorrect ? (questionIndex + 1 >= questionOrder.length ? "finishedTitle" : "nextRound") : (attemptsRemaining > 0 ? "tryAgain" : (questionIndex + 1 >= questionOrder.length ? "finishedTitle" : "nextRound")));
     showScreen("feedback");
   }
   function nextRound() {
-    if (!lastAnswerCorrect) { showScreen("game"); startRound(); return; }
+    if (!lastAnswerCorrect && attemptsRemaining > 0) {
+      showScreen("game"); stopAudio(); $("#song-answer").value = ""; $("#clip-status").textContent = tr("clipReady"); updateAttempts(); return;
+    }
     questionIndex += 1;
     if (questionIndex >= questionOrder.length) {
       stopAudio(); showScreen("result"); $("#final-score").textContent = String(score); return;
@@ -188,16 +221,30 @@
     showScreen("game"); startRound();
   }
   function goHome() {
-    stopAudio(); currentQuestion = null; showScreen("home"); persist();
+    stopAudio(); stopFullSong(); currentQuestion = null; showScreen("home"); persist();
   }
 
   $("#player-name").value = playerName;
+  function openAccountGate() { window.location.href = "./auth.html"; }
+  $("#home-title").addEventListener("click", () => { if (!window.THINK2WINK_AUTH?.user) openAccountGate(); });
+  $("#home-title").setAttribute("tabindex", "0");
+  $("#home-title").setAttribute("role", "link");
+  $("#home-title").addEventListener("keydown", (event) => { if ((event.key === "Enter" || event.key === " ") && !window.THINK2WINK_AUTH?.user) { event.preventDefault(); openAccountGate(); } });
   $("#home-play").addEventListener("click", () => {
-    playerName = $("#player-name").value.trim(); persist(); playSfx("click"); showScreen("intro");
+    if (!window.THINK2WINK_AUTH?.user) { openAccountGate(); return; }
+    playerName = window.THINK2WINK_AUTH.name || $("#player-name").value.trim(); persist(); playSfx("click"); showScreen("intro");
   });
+  function syncAccountGreeting(auth) {
+    const title = $("#home-title"), nameBlock = $(".name-block");
+    if (auth && auth.user) { playerName = auth.name || playerName; if (nameBlock) nameBlock.hidden = true; title.textContent = (auth.name || "there") + ", welcome back"; persist(); }
+    else { if (nameBlock) nameBlock.hidden = true; title.textContent = "who are you again?"; }
+  }
+  if (window.THINK2WINK_AUTH_READY) window.THINK2WINK_AUTH_READY.then(syncAccountGreeting);
+  document.addEventListener("think2wink:auth", (event) => syncAccountGreeting(event.detail));
   $("#intro-next").addEventListener("click", () => { playSfx("click"); showScreen("rules"); });
   $("#rules-next").addEventListener("click", () => { playSfx("click"); startGame(); });
   $("#play-clip").addEventListener("click", toggleClip);
+  $("#hint-toggle").addEventListener("click", revealHint);
   $("#answer-form").addEventListener("submit", submitAnswer);
   $("#feedback-next").addEventListener("click", nextRound);
   $("#game-home").addEventListener("click", goHome);
