@@ -1,1 +1,71 @@
-(() => {"use strict";const client=window.supabase.createClient("https://bftgnubawqwvpbqkldpm.supabase.co","sb_publishable_Uoky_Y8iSnzCu0wOa5_y-w_McGOJcJ4",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const form=document.getElementById("auth-form"),email=document.getElementById("auth-email"),password=document.getElementById("auth-password"),message=document.getElementById("auth-message"),submit=document.getElementById("auth-submit"),switchButton=document.getElementById("auth-switch");let mode="login";function say(t,k){message.textContent=t;message.dataset.kind=k||"";}function render(){document.getElementById("auth-title").textContent=mode==="login"?"who are you again?":"oh, new here?";document.getElementById("auth-intro").textContent=mode==="login"?"Sign in with your Hrmnx account to continue.":"Create an account to save your Think2Wink progress.";submit.textContent=mode==="login"?"log in":"create account";password.autocomplete=mode==="login"?"current-password":"new-password";switchButton.textContent=mode==="login"?"create an account instead":"already have an account? log in";say("");}switchButton.addEventListener("click",()=>{mode=mode==="login"?"signup":"login";render();});form.addEventListener("submit",async e=>{e.preventDefault();submit.disabled=true;say(mode==="login"?"signing you in...":"creating your account...");try{const result=mode==="login"?await client.auth.signInWithPassword({email:email.value.trim(),password:password.value}):await client.auth.signUp({email:email.value.trim(),password:password.value,options:{data:{display_name:email.value.trim().split("@")[0]},emailRedirectTo:location.href}});if(result.error)throw result.error;if(mode==="signup"&&!result.data.session){say("Account created. Check your email to verify it, then come back and log in.","success");return;}say("you're in! opening think2wink...","success");location.href="./index.html";}catch(error){say(error.message||"Something went wrong. Please try again.","error");}finally{submit.disabled=false;}});document.getElementById("auth-google").addEventListener("click",async()=>{say("connecting to Google...");const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname.replace(/auth\.html$/,"index.html")}});if(error)say(error.message,"error");});client.auth.getSession().then(({data})=>{if(data.session)location.href="./index.html";});render();})();
+(() => {
+  "use strict";
+
+  const SUPABASE_URL = "https://bftgnubawqwvpbqkldpm.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_Uoky_Y8iSnzCu0wOa5_y-w_McGOJcJ4";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  const message = document.getElementById("auth-message");
+  const loginButton = document.getElementById("kiki-login");
+  const signupButton = document.getElementById("kiki-signup");
+
+  function say(text, kind) {
+    message.textContent = text || "";
+    message.dataset.kind = kind || "";
+  }
+
+  function buildKiKiUrl(mode) {
+    const url = new URL("https://kiki.hrmnx.site/logsignin.html");
+    url.searchParams.set("next", window.location.origin + window.location.pathname);
+    url.searchParams.set("hrmnx_oauth", "1");
+    if (mode === "signup") url.searchParams.set("mode", "signup");
+    return url.href;
+  }
+
+  async function acceptHrmnxHandoff() {
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const accessToken = hash.get("hrmnx_access_token");
+    const refreshToken = hash.get("hrmnx_refresh_token");
+
+    if (accessToken && refreshToken) {
+      say("connecting your Hrmnx account...", "");
+      const { error } = await client.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken
+      });
+      if (error) throw error;
+
+      // Remove credentials from the visible URL and browser history.
+      window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+      window.location.replace("./index.html");
+      return true;
+    }
+
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    if (data.session) {
+      window.location.replace("./index.html");
+      return true;
+    }
+    return false;
+  }
+
+  loginButton.addEventListener("click", () => {
+    loginButton.disabled = true;
+    window.location.assign(buildKiKiUrl("login"));
+  });
+
+  signupButton.addEventListener("click", () => {
+    signupButton.disabled = true;
+    window.location.assign(buildKiKiUrl("signup"));
+  });
+
+  acceptHrmnxHandoff().then(connected => {
+    if (!connected) say("Sign in or create your account through KiKi to continue.", "");
+  }).catch(error => {
+    console.error("Think2Wink Hrmnx sign-in handoff failed:", error);
+    say("We couldn't connect your Hrmnx account. Please try again.", "error");
+  });
+})();
