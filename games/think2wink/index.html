@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="think2wink — a SEIUN song guessing game.">
+  <title>think2wink | SEIUN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./think2wink.css?v=1">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="wordmark" href="../../index.html" aria-label="SEIUN home">SEIUN <span>/</span> think2wink</a>
+      <div class="topbar-tools">
+        <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true" data-i18n="soundOn">sound on</button>
+        <nav class="language-switch" aria-label="Language">
+          <button type="button" data-lang="en" class="active" aria-pressed="true">EN</button>
+          <button type="button" data-lang="ko" aria-pressed="false">KO</button>
+          <button type="button" data-lang="ja" aria-pressed="false">JA</button>
+          <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="screen home-screen active" id="screen-home" aria-labelledby="home-title">
+        <div class="home-copy">
+          <h1 id="home-title" data-i18n="welcome">welcome to think2wink i guess</h1>
+          <div class="name-block">
+            <p data-i18n="nameWas">your name was...</p>
+            <label class="sr-only" for="player-name" data-i18n="nameLabel">your name</label>
+            <input id="player-name" class="name-input" maxlength="24" autocomplete="nickname" data-i18n-placeholder="namePlaceholder" placeholder="[insert kiki profile name]? right?">
+          </div>
+        </div>
+        <div class="home-action">
+          <button class="text-link" id="home-play" type="button" data-i18n="playBtw">click here to play btw</button>
+        </div>
+        <div class="home-bottom">
+          <p><span data-i18n="scoreLabel">score:</span> <strong id="home-score">0</strong></p>
+          <button class="text-link" id="open-awards" type="button" data-i18n="checkAwards">check awards here</button>
+        </div>
+      </section>
+
+      <section class="screen text-screen" id="screen-intro" aria-labelledby="intro-title">
+        <div class="big-copy">
+          <h2 id="intro-title" data-i18n="introTitle">welcome@wink2think... wait no, think2wink. here's what we'll do:</h2>
+          <button class="text-link next-link" id="intro-next" type="button" data-i18n="continue">okay, continue</button>
+        </div>
+      </section>
+
+      <section class="screen text-screen" id="screen-rules" aria-labelledby="rules-title">
+        <div class="big-copy">
+          <h2 id="rules-title" data-i18n="rulesTitle">guess the song based on one instrument layer.</h2>
+          <p data-i18n="rulesBody">if you get it right, you get a point. if you get it wrong, you’ll lose one point... aw.</p>
+          <p class="small-copy" data-i18n="rulesExtra">listen to the isolated instrument, then type the SEIUN song title.</p>
+          <button class="text-link next-link" id="rules-next" type="button" data-i18n="startGame">let's go</button>
+        </div>
+      </section>
+
+      <section class="screen game-screen" id="screen-game" aria-labelledby="game-title">
+        <div class="game-topline">
+          <button class="text-link light-link" id="game-home" type="button" data-i18n="backHome">back home</button>
+          <p><span data-i18n="scoreLabel">score:</span> <strong id="game-score">0</strong></p>
+        </div>
+        <div class="game-center">
+          <p class="round-label" id="round-label" data-i18n="roundLabel">instrument clue</p>
+          <h2 id="game-title" data-i18n="questionTitle">what’s this song called?</h2>
+          <div class="waveform" id="waveform" aria-hidden="true"></div>
+          <div class="audio-controls" id="audio-controls">
+            <button class="text-link light-link" id="play-clip" type="button" data-i18n="playClip">play instrument</button>
+            <span id="clip-status" data-i18n="clipReady">listen closely.</span>
+          </div>
+          <form id="answer-form" class="answer-form">
+            <label class="sr-only" for="song-answer" data-i18n="answerLabel">song title</label>
+            <input id="song-answer" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="answerPlaceholder" placeholder="type song name here btw">
+            <button type="submit" class="submit-answer" data-i18n="submit">submit</button>
+          </form>
+          <p class="question-count" id="question-count"></p>
+          <div class="empty-library" id="empty-library" hidden>
+            <p data-i18n="noClips">the instrument clips aren't here yet.</p>
+            <span data-i18n="noClipsExtra">this space is ready for your SEIUN audio imports.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen feedback-screen" id="screen-feedback" aria-live="polite">
+        <div class="feedback-content">
+          <p class="feedback-title" id="feedback-title">correct!</p>
+          <div class="waveform feedback-waveform" aria-hidden="true"></div>
+          <div class="feedback-answer" id="feedback-answer">yay!</div>
+          <p class="feedback-detail" id="feedback-detail"></p>
+          <button class="text-link feedback-next" id="feedback-next" type="button" data-i18n="nextRound">next round</button>
+        </div>
+      </section>
+
+      <section class="screen text-screen result-screen" id="screen-result">
+        <div class="big-copy">
+          <h2 data-i18n="finishedTitle">that's all for now!</h2>
+          <p><span data-i18n="finalScore">your score:</span> <strong id="final-score">0</strong></p>
+          <p class="small-copy" data-i18n="savedLocally">your score is saved in this browser for now.</p>
+          <button class="text-link next-link" id="result-home" type="button" data-i18n="backHome">back home</button>
+        </div>
+      </section>
+
+      <section class="screen awards-screen" id="screen-awards">
+        <div class="awards-topline">
+          <h2 data-i18n="awardsTitle">awards you’ve won:</h2>
+          <button class="text-link light-link" id="awards-home" type="button" data-i18n="backHome">back to home</button>
+        </div>
+        <div class="award-list">
+          <div class="award-row">
+            <span class="award-star" aria-hidden="true">☆</span>
+            <p><span data-i18n="awardDemo">exclusive access to locked demos on</span><br><strong>clear:</strong> <span class="award-status" data-i18n="comingSoon">coming soon</span></p>
+          </div>
+          <div class="award-row">
+            <span class="award-star" aria-hidden="true">☆</span>
+            <p data-i18n="awardPlaceholder">more awards will show up here.</p>
+          </div>
+        </div>
+        <p class="awards-note" data-i18n="awardNote">award claiming will be connected to your SEIUN profile later.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>SEIUN</span>
+      <span data-i18n="footerLine">a little game about listening closely.</span>
+    </footer>
+  </div>
+  <script src="./think2wink-tracks.js"></script>
+  <script src="./think2wink.js"></script>
+</body>
+</html>
